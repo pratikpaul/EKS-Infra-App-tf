@@ -1,0 +1,63 @@
+# Route53 DNS Configuration for Ingress
+
+# Create Route53 hosted zone for myapp-demo-93.com
+resource "aws_route53_zone" "main" {
+  name = "myapp-demo-93.com"
+
+  tags = {
+    Name        = "myapp-demo-93.com"
+    Environment = local.env
+    ManagedBy   = "terraform"
+  }
+}
+
+# Data source to dynamically fetch the ingress and extract ALB DNS
+data "kubernetes_ingress_v1" "example3" {
+  metadata {
+    name      = "myapp"
+    namespace = "example-3"
+  }
+}
+
+# Local value to extract the ALB hostname from ingress status
+locals {
+  example3_alb_hostname = try(
+    data.kubernetes_ingress_v1.example3.status[0].load_balancer[0].ingress[0].hostname,
+    null
+  )
+}
+
+# Create Route53 A record (alias) for ex3.myapp-demo-93.com pointing to ALB
+# This will only be created if the ingress exists and has a load balancer
+resource "aws_route53_record" "ex3_myapp" {
+  count = local.example3_alb_hostname != null ? 1 : 0
+
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "ex3.myapp-demo-93.com"
+  type    = "A"
+
+  alias {
+    name                   = local.example3_alb_hostname
+    zone_id                = data.aws_elb_hosted_zone_id.main.id
+    evaluate_target_health = true
+  }
+}
+
+# Get the canonical hosted zone ID for ALB in the current region
+data "aws_elb_hosted_zone_id" "main" {}
+
+# Output the DNS name
+output "ex3_dns_name" {
+  description = "DNS name for ex3 application"
+  value       = try(aws_route53_record.ex3_myapp[0].fqdn, "Ingress not ready yet")
+}
+
+output "ex3_alb_dns" {
+  description = "ALB DNS name from ingress"
+  value       = local.example3_alb_hostname
+}
+
+output "route53_nameservers" {
+  description = "Nameservers for myapp-demo-93.com - configure these at your domain registrar"
+  value       = aws_route53_zone.main.name_servers
+}

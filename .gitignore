@@ -1,0 +1,64 @@
+# Terraform state files and backups
+*.tfstate
+*.tfstate.backup
+*.tfstate.*.backup
+
+# Terraform provider cache and lock files
+.terraform/
+.terraform.lock.hcl
+
+# Crash log files
+crash.log
+
+# Local .terraform directories
+**/.terraform/*
+
+# .tfplan files
+*.tfplan
+
+# CLI configuration files
+.terraformrc
+terraform.rc
+
+# Override files (typically for local overrides)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# IDE-specific files and directories
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Log files
+*.log
+
+# Local configuration files
+*.local
+local.tf
+
+# Backup files
+*~
+*.backup
+
+# Temporary files
+*.tmp
+*.temp
+
+# Sensitive data files (uncomment if needed)
+# *.tfvars
+# credentials.tf
+# secrets.tf
+
+# Kubeconfig files (common in EKS projects)
+kubeconfig*
+*.kubeconfig
+
+# Shell script output/executables (if generated)
+*.out
